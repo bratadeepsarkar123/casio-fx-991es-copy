@@ -1,6 +1,6 @@
 import type { CalcState } from "../calc/types.ts";
 import { atomsToLinear } from "../calc/editor.ts";
-import { effectiveDisplayFormat, resultFromSym, formatBySetup } from "../calc/format.ts";
+import { modeDisplaySetup, resultFromSym, formatBySetup } from "../calc/format.ts";
 import { parseCalcNumber } from "../calc/numeric.ts";
 import { columnsFor, statEditorValue } from "../calc/stat.ts";
 import { eqnEditorValue } from "../calc/eqn.ts";
@@ -150,7 +150,7 @@ function matrixGrid(state: CalcState): LcdGridModel | null {
   if (!matrix) {
     return null;
   }
-  const setup = { ...state.setup, displayFormat: effectiveDisplayFormat(state.mode, state.setup.displayFormat) };
+  const setup = modeDisplaySetup(state.mode, state.setup);
   const displayState = { ...state, setup };
   const start = windowStart(session.row, matrix.rows);
   const rows = matrix.cells.slice(start, start + GRID_ROWS).map((values, rowOffset) => {
@@ -185,7 +185,7 @@ function vectorGrid(state: CalcState): LcdGridModel | null {
   if (!vector) {
     return null;
   }
-  const setup = { ...state.setup, displayFormat: effectiveDisplayFormat(state.mode, state.setup.displayFormat) };
+  const setup = modeDisplaySetup(state.mode, state.setup);
   const displayState = { ...state, setup };
   return {
     kind: "vector",

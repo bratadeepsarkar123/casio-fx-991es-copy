@@ -19,7 +19,7 @@ export const VECTOR_CALL_LABELS: Record<string, string> = {
   "vct-B": "VctB",
   "vct-C": "VctC",
   "vct-Ans": "VctAns",
-  "vct-dot": "Dot",
+  "vct-dot": "·",
 };
 
 export function isVectorCallName(name: string): boolean {

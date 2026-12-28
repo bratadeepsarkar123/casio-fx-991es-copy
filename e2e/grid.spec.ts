@@ -116,6 +116,65 @@ test.describe("source-backed mode grids", () => {
     await captureLcd(page, testInfo, "selected-e33-vctans.png");
   });
 
+  test("E-31 key 4 assigns a 2×3 MatC and Trn displays its 3×2 transpose", async ({ page }, testInfo) => {
+    await page.goto("./");
+    await tap(page, ["mode", "6", "shift", "4", "1", "3"]);
+    const menu = page.getByTestId("lcd-menu");
+    await expect(menu.locator(".lcd-menu-prompt")).toHaveText("MatC Dim");
+    const sizes = menu.locator(".lcd-menu-grid span");
+    await expect(sizes).toHaveText([
+      "1:3x3", "2:3x2", "3:3x1", "4:2x3", "5:2x2", "6:2x1", "7:1x3", "8:1x2", "9:1x1",
+    ]);
+    await expect(sizes.last()).toBeInViewport({ ratio: 0.95 });
+    await captureLcd(page, testInfo, "matrix-sizes.png");
+    await tap(page, [
+      "4", "1", "equals", "0", "equals", "neg", "1", "equals",
+      "0", "equals", "neg", "1", "equals", "1", "equals",
+    ]);
+    const grid = page.getByTestId("lcd-grid");
+    await expect(grid.locator(".lcd-grid-title")).toHaveText("C");
+    await expect(grid.locator(".lcd-grid-row")).toHaveCount(2);
+    await expect(grid.locator(".lcd-grid-cell")).toHaveText(["1", "0", "-1", "0", "-1", "1"]);
+    await tap(page, ["ac", "shift", "4", "8", "shift", "4", "5", "rparen", "equals"]);
+    await expect(grid.locator(".lcd-grid-title")).toHaveText("Ans");
+    await expect(grid.locator(".lcd-grid-row")).toHaveCount(3);
+    await expect(grid.locator(".lcd-grid-cell")).toHaveText(["1", "0", "0", "-1", "-1", "1"]);
+    await captureLcd(page, testInfo, "matrix-transpose.png");
+  });
+
+  test("E-34 key 1 assigns a three-component VctC and Abs returns 3", async ({ page }, testInfo) => {
+    await page.goto("./");
+    await tap(page, ["mode", "8", "shift", "5", "1", "3"]);
+    const menu = page.getByTestId("lcd-menu");
+    await expect(menu.locator(".lcd-menu-prompt")).toHaveText("VctC Dim");
+    await expect(menu.locator(".lcd-menu-grid span")).toHaveText(["1:3", "2:2"]);
+    await captureLcd(page, testInfo, "vector-sizes.png");
+    await tap(page, ["1", "2", "equals", "neg", "1", "equals", "2", "equals"]);
+    const grid = page.getByTestId("lcd-grid");
+    await expect(grid.locator(".lcd-grid-title")).toHaveText("C");
+    await expect(grid.locator(".lcd-grid-row")).toHaveCount(1);
+    await expect(grid.locator(".lcd-grid-cell")).toHaveText(["2", "-1", "2"]);
+    await captureLcd(page, testInfo, "vector-c.png");
+    await tap(page, ["ac", "shift", "hyp", "shift", "5", "5", "rparen", "equals"]);
+    await expect(page.getByTestId("lcd-result")).toHaveText("3");
+  });
+
+  test("E-35 Fix 3 rounds the ratio on screen and keeps full precision for the angle", async ({ page }, testInfo) => {
+    await page.goto("./");
+    await tap(page, [
+      "mode", "8", "1", "2", "1", "equals", "2", "equals",
+      "shift", "5", "2", "2", "2", "3", "equals", "4", "equals", "ac",
+      "shift", "mode", "6", "3", "ac",
+      "lparen", "shift", "5", "3", "shift", "5", "7", "shift", "5", "4", "rparen", "div",
+      "lparen", "shift", "hyp", "shift", "5", "3", "rparen", "shift", "hyp", "shift", "5", "4", "rparen", "rparen", "equals",
+    ]);
+    await expect(page.getByTestId("lcd-expr")).toHaveText("(VctA·VctB)÷(Abs(VctA)Abs(VctB))");
+    await expect(page.getByTestId("lcd-result")).toHaveText("0.984");
+    await captureLcd(page, testInfo, "vector-ratio.png");
+    await tap(page, ["shift", "cos", "ans", "rparen", "equals"]);
+    await expect(page.getByTestId("lcd-result")).toHaveText("10.305");
+  });
+
   test("a matrix cell Math ERROR replaces the grid with E-40 recovery instructions", async ({ page }) => {
     await page.goto("./");
     await tap(page, ["mode", "6", "1", "1", "1", "div", "0", "equals"]);

@@ -28,3 +28,21 @@ Run11 E-8 geometry is also logged by the browser test: accepted 220.484 px; refu
 Run15 also checks menu and history status indicators through real key buttons: SETUP page 1/2 uses down/up respectively, and the E-12 3+3, 2+2, 1+1 history walk updates replay arrows at each position. Replay markers are suppressed while a menu occupies the status row.
 
 Run18 ordinary AC geometry measured a 2.94 px Natural content excess (4 px in integer `scrollHeight` reporting) on `1+1`, below one 7-dot glyph cell at the measured panel scale, so AC cleared instead of recalling that expression. The restored-input state is transient and is committed to editing by arrow navigation; SHIFT/ALPHA remain pending modifiers, and the first mapped entry key clears the recalled expression before starting the next calculation. The one-AC E-17 sequences and E-37 `100`, `SHIFT 8` prompt pass without adding an extra AC. These measurements validate the app's DOM policy only; the guide does not publish exact glyph raster dimensions.
+
+## Natural fraction visibility at 639 × 516
+
+The reported sequence is `9 6 [fraction] 6 9 =` in COMP with MathO. The [entry capture](fraction-entry.png) shows the entire numerator above the fraction bar while the caret is in the denominator. The [result capture](fraction-result.png) shows the original input and reduced fraction together. Both images come from the Chromium project in [the LCD test](../../e2e/lcd.spec.ts). The same test runs at the native sizes of the emulated phone and tablet profiles.
+
+The regression compares the fraction to its own scrollable row and to the LCD panel. The previous test only compared the result to its row, so it could pass when the row extended past the panel. Ordinary AC clears this shallow calculation. The separate E-8 tests cover recall of oversized expressions.
+
+## Responsive LCD stress checks
+
+The [rotation tests](../../e2e/display-resize.spec.ts) resize a running calculation across 320×568, 568×320, 360×640, 639×516, 390×844, 844×390, 768×1024, 1024×768 and 1440×900. They check the 50 key centers, page height, fraction entry, reduced and mixed results, the caret in long and nested input, and a scrolled answer. The [mode tests](../../e2e/display-modes.spec.ts) add 640×360 and 360×740. The [template tests](../../e2e/display-templates.spec.ts) use 844×390 and 1280×800.
+
+The [bounds helper](../../e2e/displayBounds.ts) compares visible text and template boxes with their clipping ancestors. It estimates vertical ink bounds from font metrics with a one CSS pixel tolerance. Hidden accessibility text is excluded. Deliberately scrollable expressions use separate tests for caret visibility and continuation arrows.
+
+| Production capture | What to check |
+| --- | --- |
+| [LineIO](lineio-rows.png) | At 639×516, both components of Pol(1,1) fit below the input. |
+| [SOLVE](selected-e21-solve-result.png) | The equation, X value and left-minus-right residual fit in three rows. |
+| [Summation](e17-sum-x-plus-1-1-to-5.png) | The upper and lower bounds remain visible after evaluation. |

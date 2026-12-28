@@ -52,7 +52,7 @@ export function Lcd({ state, style }: LcdProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const expressionViewport = useRef<HTMLDivElement>(null);
   const resultViewport = useRef<HTMLDivElement>(null);
-  const [expressionHiddenSides, setExpressionHiddenSides] = useState({ left: false, right: false });
+  const [expressionHiddenSides, setExpressionHiddenSides] = useState({ left: false, right: false, followCaret: false });
   const [resultHiddenSides, setResultHiddenSides] = useState({ left: false, right: false });
   const [naturalMinimumGlyphPx, setNaturalMinimumGlyphPx] = useState(0);
   const parts = lcdExpressionParts(state);
@@ -95,50 +95,37 @@ export function Lcd({ state, style }: LcdProps) {
     state.screen.kind === "input" ? "is-input-screen" : "",
     "overflow-hidden",
     "rounded-[2%]",
-    "px-[3%]",
-    "py-[3%]",
     "font-mono",
     menuOpen ? "is-menu" : "",
-    stackedResult ? "has-nat-result" : "",
+    !result && state.screen.kind === "input" ? "is-entry-only" : "",
     poweredOff ? "is-off" : "",
     inputByteWarning ? "is-byte-warning" : "",
   ]
     .filter(Boolean)
     .join(" ");
 
-  const updateExpressionHiddenSides = (viewport = expressionViewport.current) => {
-    const inner = viewport?.querySelector<HTMLElement>(".lcd-expr-inner");
-    const viewportRect = viewport?.getBoundingClientRect();
-    const innerRect = inner?.getBoundingClientRect();
-    const next = viewport && showInputOverflow && viewportRect && innerRect
-      ? {
-          left: innerRect.left < viewportRect.left - 0.5,
-          right: innerRect.right > viewportRect.right + 0.5,
-        }
-      : { left: false, right: false };
+  // Use the browser's scroll limits for both rows. A fractional DOMRect can
+  // extend past the last reachable pixel and cause a phantom right arrow.
+  const hiddenSides = (viewport: HTMLElement | null) => ({
+    left: Boolean(viewport && viewport.scrollLeft > 0.5),
+    right: Boolean(viewport && viewport.scrollWidth - viewport.clientWidth - viewport.scrollLeft > 0.5),
+  });
+
+  const updateExpressionHiddenSides = (viewport: HTMLElement | null, followCaret = false) => {
+    const next = hiddenSides(showInputOverflow ? viewport : null);
     setExpressionHiddenSides((current) =>
-      current.left === next.left && current.right === next.right ? current : next,
+      current.left === next.left && current.right === next.right ? current : { ...next, followCaret },
     );
   };
 
   const updateResultHidden = (viewport = resultViewport.current) => {
-    if (!viewport) {
-      setResultHiddenSides({ left: false, right: false });
-      return;
-    }
-    // Result markers report horizontal continuation only. Natural fractions
-    // can be taller than one line without having hidden horizontal content.
-    const maxScroll = Math.max(0, viewport.scrollWidth - viewport.clientWidth);
-    const next = {
-      left: maxScroll > 0.5 && viewport.scrollLeft > 0.5,
-      right: maxScroll > 0.5 && viewport.scrollLeft < maxScroll - 0.5,
-    };
+    const next = hiddenSides(viewport);
     setResultHiddenSides((current) =>
       current.left === next.left && current.right === next.right ? current : next,
     );
   };
 
-  useLayoutEffect(() => {
+  const revealExpression = () => {
     const viewport = expressionViewport.current;
     if (!viewport) {
       updateExpressionHiddenSides(null);
@@ -149,6 +136,7 @@ export function Lcd({ state, style }: LcdProps) {
     if (!caret) {
       if (state.screen.kind === "result" || state.screen.kind === "replay") {
         viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
       }
       updateExpressionHiddenSides(viewport);
       return;
@@ -156,7 +144,7 @@ export function Lcd({ state, style }: LcdProps) {
 
     const viewportRect = viewport.getBoundingClientRect();
     const caretRect = caret.getBoundingClientRect();
-    const inset = 4;
+    const inset = Math.min(4, viewportRect.height * 0.08);
     if (caretRect.top < viewportRect.top + inset) {
       viewport.scrollTop -= viewportRect.top + inset - caretRect.top;
     } else if (caretRect.bottom > viewportRect.bottom - inset) {
@@ -167,8 +155,19 @@ export function Lcd({ state, style }: LcdProps) {
     } else if (caretRect.right > viewportRect.right - inset) {
       viewport.scrollLeft += caretRect.right - (viewportRect.right - inset);
     }
-    updateExpressionHiddenSides(viewport);
-  }, [natural, parts.after, parts.before, state.editor.cursor, state.editor.root, state.power, state.screen.kind]);
+    updateExpressionHiddenSides(viewport, true);
+  };
+
+  useLayoutEffect(revealExpression, [
+    natural, naturalMinimumGlyphPx, parts.after, parts.before, state.editor.cursor,
+    state.editor.root, state.power, state.screen.kind, menuOpen,
+  ]);
+
+  // Arrows added while editing take space away from the caret. Check it
+  // again after layout, but let a direct swipe inspect any part of the row.
+  useLayoutEffect(() => {
+    if (expressionHiddenSides.followCaret) revealExpression();
+  }, [expressionHiddenSides]);
 
   useLayoutEffect(() => {
     const viewport = resultViewport.current;
@@ -176,7 +175,18 @@ export function Lcd({ state, style }: LcdProps) {
       viewport.scrollLeft = 0;
       updateResultHidden(viewport);
     }
-  }, [lineResultRows, result, state.power, state.screen.kind, state.solveSession?.phase]);
+  }, [result, state.power, state.screen.kind, state.solveSession?.phase]);
+
+  // Recheck continuation arrows after the chassis resizes without resetting
+  // the user's result scroll position.
+  useLayoutEffect(() => {
+    const viewport = resultViewport.current;
+    if (!viewport) return;
+    if (resultHiddenSides.left && !resultHiddenSides.right) {
+      viewport.scrollLeft = viewport.scrollWidth;
+    }
+    updateResultHidden(viewport);
+  }, [naturalMinimumGlyphPx]);
 
   useEffect(() => {
     const onResultScroll = (event: Event) => {
@@ -283,7 +293,7 @@ export function Lcd({ state, style }: LcdProps) {
         <div className="lcd-menu" data-testid="lcd-menu">
           {menu.prompt ? <div className="lcd-menu-prompt">{menu.prompt}</div> : null}
           {menu.items.length > 0 ? (
-            <div className="lcd-menu-grid">
+            <div className="lcd-menu-grid" data-columns={menu.columns}>
               {menu.items.map((item) => (
                 <span key={item}>{item}</span>
               ))}
@@ -341,7 +351,7 @@ export function Lcd({ state, style }: LcdProps) {
           </div>
           <div className={[
             "lcd-result-frame",
-            solveResult ? "is-solve-result" : "",
+            solveResult || lineResultRows ? "is-two-line-result" : "",
             stackedResult ? "is-natural-result" : "",
             resultHiddenSides.right && !resultHiddenSides.left ? "has-hidden-right-only" : "",
           ].filter(Boolean).join(" ")}>

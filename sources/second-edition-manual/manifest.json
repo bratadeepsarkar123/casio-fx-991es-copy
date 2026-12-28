@@ -1,0 +1,45 @@
+{
+  "source_id": "CASIO-FX570-991ES-9910NG-2E-84P",
+  "source_file": "fx-570ES_991ES_9910NG_PLUS_EN.pdf",
+  "sha256": "f6878c7c39c0ea3ab48fbe76ed1743907cf161dc84607d8062a8a504aa4421cb",
+  "pdf_pages": 84,
+  "cover_models": [
+    "fx-570ES PLUS",
+    "fx-991ES PLUS",
+    "fx-9910NG PLUS"
+  ],
+  "cover_title": "User's Guide",
+  "cover_edition_label": "2nd edition / NATURAL-V.P.A.M.",
+  "cover_published_label": "2/2024",
+  "copyright": "2019 CASIO COMPUTER CO., LTD.",
+  "printed_page_mapping": "PDF page 1 is the unnumbered cover; PDF pages 2-83 are printed pages 1-82, respectively; PDF page 84 is unnumbered copyright back matter.",
+  "evidence_class": "OFFICIAL-CASIO-SOURCE: separate 84-page second-edition guide for the three models named on its cover. Keep distinct from the owner-selected 46-page app reference and the retained 105-page fx-115ES PLUS / fx-991ES PLUS C combined guide. This corpus does not alter owner-authority decisions.",
+  "pdf_metadata": {
+    "author": "CASIO COMPUTER CO., LTD.",
+    "creation_date": "D:20190708111407+09'00'",
+    "creator": "AH Formatter V6.6 MR6 for Windows : 6.6.8.39286 (2019-06-17T09:37+09)",
+    "modification_date": "D:20240214112139+09'00'",
+    "producer": "Antenna House PDF Output Library 6.6.1465 (Windows)",
+    "title": ""
+  },
+  "extractor": {
+    "name": "pypdf",
+    "version": "6.14.2",
+    "ocr": false,
+    "one_markdown_file_per_pdf_page": true,
+    "preserves_extracted_line_breaks": true,
+    "preserves_original_page_layout": false
+  },
+  "local_artifacts": {
+    "page_text_directory": "pages/ (ignored by Git; local only)",
+    "renders_directory": "renders/ (ignored by Git; optional local visual-review cache)",
+    "source_pdf_copied_into_repository": false,
+    "page_text_published_by_site": false
+  },
+  "limitations": [
+    "Text-layer extraction only; no OCR is performed.",
+    "Page geometry, typography, diagrams, keycap shapes, and spatial relationships among formulas or screen illustrations are not preserved.",
+    "Pypdf extraction order may differ from visual reading order for positioned or multi-column content.",
+    "All pages have extractable text, but no page has been visually reviewed as part of this corpus generation. Use the original PDF to verify layout-sensitive cautions, symbols, and examples."
+  ]
+}

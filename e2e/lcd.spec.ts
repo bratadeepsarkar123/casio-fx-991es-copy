@@ -1,4 +1,25 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
+
+async function expectFractionInsideLcd(row: Locator, numerator: string, denominator: string) {
+  const fraction = row.getByTestId("nat-frac");
+  await expect(fraction.locator(".nat-frac-num")).toHaveText(numerator);
+  await expect(fraction.locator(".nat-frac-den")).toHaveText(denominator);
+  const bounds = await fraction.evaluate((element) => {
+    const panel = element.closest(".lcd-panel")!.getBoundingClientRect();
+    const viewport = element.closest(".lcd-expr, .lcd-result")!.getBoundingClientRect();
+    const box = element.getBoundingClientRect();
+    return {
+      top: Math.max(panel.top, viewport.top),
+      bottom: Math.min(panel.bottom, viewport.bottom),
+      fractionTop: box.top,
+      fractionBottom: box.bottom,
+      height: box.height,
+    };
+  });
+  expect(bounds.height).toBeGreaterThan(16);
+  expect(bounds.fractionTop).toBeGreaterThanOrEqual(bounds.top - 0.5);
+  expect(bounds.fractionBottom).toBeLessThanOrEqual(bounds.bottom + 0.5);
+}
 
 test.describe("Natural Textbook Display", () => {
   test("stacked fraction, root, and power templates", async ({ page }) => {
@@ -22,23 +43,24 @@ test.describe("Natural Textbook Display", () => {
     await expect(page.getByTestId("ind-math")).toHaveText("Math");
   });
 
-  test("MathO fraction result is not clipped in lcd-result", async ({ page }) => {
+  test("MathO keeps 96/69 and the reduced 32/23 inside the LCD", async ({ page }, testInfo) => {
+    if (testInfo.project.name === "chromium") {
+      await page.setViewportSize({ width: 639, height: 516 });
+    }
     await page.goto("./");
-    for (const key of ["9", "6", "frac", "6", "9", "equals"] as const) {
+    for (const key of ["9", "6", "frac", "6", "9"]) {
       await page.locator(`[data-key="${key}"]`).click();
     }
-    const result = page.getByTestId("lcd-result");
-    const frac = result.getByTestId("nat-result-frac");
-    await expect(frac).toBeVisible();
-    await expect(frac).toContainText("32");
-    await expect(frac).toContainText("23");
-    const resultBox = await result.boundingBox();
-    const fracBox = await frac.boundingBox();
-    expect(resultBox).toBeTruthy();
-    expect(fracBox).toBeTruthy();
-    expect(fracBox!.y).toBeGreaterThanOrEqual(resultBox!.y - 1);
-    expect(fracBox!.y + fracBox!.height).toBeLessThanOrEqual(resultBox!.y + resultBox!.height + 1);
-    expect(fracBox!.height).toBeGreaterThan(16);
+    const input = page.getByTestId("lcd-expr");
+    await expectFractionInsideLcd(input, "96", "69");
+    await page.getByTestId("lcd").screenshot({ path: testInfo.outputPath("fraction-entry.png") });
+    await page.locator('[data-key="equals"]').click();
+    await expectFractionInsideLcd(page.getByTestId("lcd-result"), "32", "23");
+    await expectFractionInsideLcd(input, "96", "69");
+    await page.getByTestId("lcd").screenshot({ path: testInfo.outputPath("fraction-result.png") });
+
+    await page.locator('[data-key="ac"]').click();
+    await expect(input.getByTestId("nat-frac")).toHaveCount(0);
   });
 
   test("MathO fraction and SHIFT Sâ‡”D show improper then mixed form", async ({ page }) => {

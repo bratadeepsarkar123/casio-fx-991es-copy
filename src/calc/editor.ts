@@ -596,7 +596,13 @@ export function wrapRootAsClosedCall(ed: EditorState, name: string): EditorState
   };
 }
 
-export function insertAbs(ed: EditorState): EditorState {
+export function insertAbs(ed: EditorState, format: DisplayFormat): EditorState {
+  if (format === "LineIO") {
+    // E-35 enters two adjacent Abs expressions. The second starts a new factor.
+    const inserted = insertAtom(ed, { t: "abs", inner: [] });
+    const path = [...inserted.cursor.path, inserted.cursor.index - 1, fieldToCode("inner")];
+    return { ...inserted, cursor: { path, index: 0, offset: null } };
+  }
   return wrapPrevAs(ed, (inner) => ({ t: "abs", inner }), "inner");
 }
 
@@ -1104,7 +1110,7 @@ function firstField(atom: Atom | undefined): SlotField | null {
     case "logb":
       return "base";
     case "call":
-      return "args0";
+      return atom.args.length ? "args0" : null;
     default:
       return null;
   }
@@ -1411,6 +1417,8 @@ export function atomsToLinear(atoms: Atom[], format: DisplayFormat): string {
             break;
           }
           parts.push(callLinearName(a.name));
+          // A register or command token has no argument slots, unlike an empty function.
+          if (a.closed && a.args.length === 0) break;
           parts.push("(");
           a.args.forEach((arg, i) => {
             if (i) {
@@ -1445,9 +1453,9 @@ export function atomsToLinear(atoms: Atom[], format: DisplayFormat): string {
           walk(a.inner);
           break;
         case "abs":
-          parts.push("|");
+          parts.push(format === "LineIO" ? "Abs(" : "|");
           walk(a.inner);
-          parts.push("|");
+          parts.push(format === "LineIO" ? ")" : "|");
           break;
         case "angle":
           walk(a.inner);
@@ -1590,6 +1598,7 @@ export function atomsToLinearSplit(
             break;
           }
           emit(callLinearName(a.name));
+          if (a.closed && a.args.length === 0) break;
           emit("(");
           a.args.forEach((arg, argIndex) => {
             if (argIndex) {
@@ -1625,9 +1634,9 @@ export function atomsToLinearSplit(
           walk(a.inner, childPath(slotPath, i, "inner"));
           break;
         case "abs":
-          emit("|");
+          emit(format === "LineIO" ? "Abs(" : "|");
           walk(a.inner, childPath(slotPath, i, "inner"));
-          emit("|");
+          emit(format === "LineIO" ? ")" : "|");
           break;
         case "angle":
           walk(a.inner, childPath(slotPath, i, "inner"));

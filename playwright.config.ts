@@ -21,10 +21,12 @@ export default defineConfig({
     timeout: 120_000,
   },
   projects: [
-    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // The mobile touch suite drives all three keypad sizes itself.
+    { name: "chromium", testIgnore: "**/touch.spec.ts", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },
     {
       name: "tablet",
+      testIgnore: "**/touch.spec.ts",
       use: {
         ...devices["Desktop Chrome"],
         viewport: devices["iPad Mini"].viewport,

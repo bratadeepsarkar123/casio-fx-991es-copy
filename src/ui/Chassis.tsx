@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { LCD_PANEL_FONT_SCALE } from "../calc/naturalHeight.ts";
 import type { KeyId } from "../calc/keys.ts";
 import { isKeyId } from "../calc/keys.ts";
 import { containedImageRect, percentToLocal, type Keymap } from "./coords.ts";
@@ -64,7 +65,7 @@ export function Chassis({ keymap, imageSrc, state, debug, onKey }: ChassisProps)
             top: lcd.y,
             width: lcd.w,
             height: lcd.h,
-            fontSize: Math.max(10, lcd.h * 0.14),
+            fontSize: lcd.h * LCD_PANEL_FONT_SCALE,
           }}
         />
       ) : null}
@@ -109,7 +110,9 @@ export function Chassis({ keymap, imageSrc, state, debug, onKey }: ChassisProps)
               }
             }}
             onClick={(ev) => {
-              if (ev.detail !== 0) {
+              // A touch click can have detail 0 even after pointerdown already
+              // entered the key. Keep synthetic and assistive activation working.
+              if (ev.detail !== 0 || ("pointerType" in ev.nativeEvent && ev.nativeEvent.pointerType)) {
                 return;
               }
               ev.preventDefault();

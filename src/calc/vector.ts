@@ -1,6 +1,6 @@
 import { atomsToLinear, emptyEditor, insertClosedCall, insertOp } from "./editor.ts";
 import { evaluateToSym } from "./evaluate.ts";
-import { resultFromSym } from "./format.ts";
+import { modeDisplaySetup, resultFromSym } from "./format.ts";
 import type { KeyEvent, KeyId } from "./keys.ts";
 import { VECTOR_CALL_LABELS, evaluateVectorExpr } from "./vectorEval.ts";
 import { cloneVector, emptyVector } from "./vectorNumeric.ts";
@@ -33,7 +33,7 @@ function dimFromDigit(keyId: string): VectorDim | null {
   if (keyId === "2") {
     return 2;
   }
-  if (keyId === "3") {
+  if (keyId === "1") {
     return 3;
   }
   return null;
@@ -216,7 +216,7 @@ function moveEditor(state: CalcState, delta: number): CalcState {
 function showVctAns(state: CalcState, session: VectorSession, vector: VectorValue, index = 0): CalcState {
   const ii = Math.min(vector.dim - 1, Math.max(0, index));
   const cell = vector.cells[ii] ?? ZERO_SYM;
-  const result = resultFromSym(cell, state.setup);
+  const result = resultFromSym(cell, modeDisplaySetup(state.mode, state.setup));
   return withVector(
     state,
     {
@@ -271,7 +271,7 @@ function onCalcEquals(state: CalcState): CalcState {
     if (out.kind === "vector") {
       return showVctAns(state, session, out.vector, 0);
     }
-    const result = resultFromSym(out.sym, state.setup);
+    const result = resultFromSym(out.sym, modeDisplaySetup(state.mode, state.setup));
     return withVector(
       state,
       { ...session, phase: "calc" },
@@ -615,7 +615,7 @@ export function vectorDimSizeExpr(target: "A" | "B" | "C"): string {
 }
 
 export function vectorDimSizeResult(): string {
-  return "2:2  3:3";
+  return "1:3  2:2";
 }
 
 export function vectorDataRegText(): string {
@@ -649,9 +649,9 @@ export function vectorEditorValue(state: CalcState): string {
     return "";
   }
   if (state.editor.root.length > 0) {
-    return atomsToLinear(state.editor.root, state.setup.displayFormat);
+    return atomsToLinear(state.editor.root, modeDisplaySetup(state.mode, state.setup).displayFormat);
   }
-  return resultFromSym(currentCellSym(session), state.setup).display;
+  return resultFromSym(currentCellSym(session), modeDisplaySetup(state.mode, state.setup)).display;
 }
 
 export function relabelVectorCalls(expr: string): string {

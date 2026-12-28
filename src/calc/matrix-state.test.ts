@@ -149,7 +149,7 @@ describe("MATRIX reducer / session", () => {
       "mode",
       "6",
       "3",
-      "6",
+      "4",
       "1",
       "equals",
       "0",
@@ -218,7 +218,7 @@ describe("MATRIX reducer / session", () => {
       "4",
       "1",
       "3",
-      "6",
+      "4",
       "1",
       "equals",
       "0",
@@ -306,13 +306,15 @@ describe("MATRIX reducer / session", () => {
     expect(after.eqn?.phase).toBe("type");
   });
 
-  it("1×1 through 3×3 dim keys are accepted; 4×4 is not offered", () => {
-    const one = run(["mode", "6", "1", "1"]);
-    expect(one.matrix?.registers.A?.rows).toBe(1);
-    expect(one.matrix?.registers.A?.cols).toBe(1);
-    const max = run(["mode", "6", "1", "9"]);
-    expect(max.matrix?.registers.A?.rows).toBe(3);
-    expect(max.matrix?.registers.A?.cols).toBe(3);
+  it("shows the dimension choices in descending order and assigns the chosen shape", () => {
+    const menu = run(["mode", "6", "1"]);
+    expect(lcdExpression(menu)).toBe("MatA Dim");
+    expect(lcdResult(menu)).toBe("1:3x3 2:3x2 3:3x1 4:2x3 5:2x2 6:2x1 7:1x3 8:1x2 9:1x1");
+    const shapes = [[3, 3], [3, 2], [3, 1], [2, 3], [2, 2], [2, 1], [1, 3], [1, 2], [1, 1]];
+    shapes.forEach(([rows, cols], index) => {
+      const state = run([String(index + 1) as KeyId], menu);
+      expect(state.matrix?.registers.A).toMatchObject({ rows, cols });
+    });
   });
 
   it("copy MatAns to MatC via STO INFERRED/TARGET-OFFICIAL-DOC copy", () => {

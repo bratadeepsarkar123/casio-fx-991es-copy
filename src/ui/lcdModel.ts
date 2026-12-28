@@ -342,13 +342,13 @@ export function lcdShowsMenu(state: CalcState): boolean {
   }
   if (state.mode === "MATRIX" && state.matrix) {
     const phase = state.matrix.phase;
-    if (phase === "dim-reg" || phase === "data-reg" || phase === "sto-dest") {
+    if (phase === "dim-reg" || phase === "dim-size" || phase === "data-reg" || phase === "sto-dest") {
       return true;
     }
   }
   if (state.mode === "VECTOR" && state.vector) {
     const phase = state.vector.phase;
-    if (phase === "dim-reg" || phase === "data-reg" || phase === "sto-dest") {
+    if (phase === "dim-reg" || phase === "dim-size" || phase === "data-reg" || phase === "sto-dest") {
       return true;
     }
   }
@@ -359,6 +359,7 @@ export interface LcdMenuView {
   prompt: string;
   items: string[];
   entry?: string;
+  columns?: 3;
 }
 
 export function lcdMenuView(state: CalcState): LcdMenuView | null {
@@ -376,9 +377,18 @@ export function lcdMenuView(state: CalcState): LcdMenuView | null {
     };
   }
   const text = lcdResult(state);
-  const items = [...text.matchAll(/(?:^|\s)(\d+:\S+)/g)].map((m) => m[1] ?? "");
-  const prompt = text.replace(/(?:^|\s)(\d+:\S+)/g, "").replace(/\s+/g, " ").trim();
-  return { prompt, items: items.filter(Boolean) };
+  if (state.menu.kind === "none") {
+    if (state.mode === "MATRIX" && state.matrix?.phase === "dim-size") {
+      return { prompt: lcdExpression(state), items: text.split(" "), columns: 3 };
+    }
+    if (state.mode === "VECTOR" && state.vector?.phase === "dim-size") {
+      return { prompt: lcdExpression(state), items: text.split(/\s+/) };
+    }
+  }
+  // Split at numbered options, retaining spaces inside labels such as STAT "4:ln X".
+  const items = text.trim().split(/\s+(?=\d+:)/);
+  const prompt = /^\d+:/.test(items[0] ?? "") ? "" : items.shift() ?? "";
+  return { prompt, items };
 }
 
 export function lcdResult(state: CalcState): string {

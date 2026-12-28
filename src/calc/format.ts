@@ -366,6 +366,12 @@ function formatPolar(re: Sym, im: Sym, setup: SetupState): string {
   return `${rDisp}∠${thDisp}`;
 }
 
+/** Use the active mode's output rules without changing the saved SETUP preference. */
+export function modeDisplaySetup(mode: CalcMode, setup: SetupState): SetupState {
+  const displayFormat = effectiveDisplayFormat(mode, setup.displayFormat);
+  return displayFormat === setup.displayFormat ? setup : { ...setup, displayFormat };
+}
+
 export function resultFromSym(s: Sym, setup: SetupState, complexFormat = setup.complexFormat): ResultValue {
   if (s.k === "cplx") {
     const { re, im } = asCplx(s);

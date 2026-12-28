@@ -100,7 +100,7 @@ export function App() {
   }
 
   return (
-    <main className="min-h-dvh bg-[#12151a] px-2 py-3">
+    <main className="min-h-dvh bg-[#12151a] px-2 py-[min(2dvh,12px)]">
       <h1 className="sr-only">Casio fx-991ES PLUS 2nd edition</h1>
       <Chassis
         keymap={keymap}

@@ -134,7 +134,7 @@ describe("selected manual E-26 through E-35 mode audit", () => {
   });
 
   it("E-31/E-32 covers MatC data, copy, Abs, Trn, inverse, square and cube", () => {
-    const matC = run(["mode", "6", "3", "6", "1", "equals", "0", "equals", "neg", "1", "equals", "0", "equals", "neg", "1", "equals", "1", "equals", "ac"]);
+    const matC = run(["mode", "6", "shift", "4", "1", "3", "4", "1", "equals", "0", "equals", "neg", "1", "equals", "0", "equals", "neg", "1", "equals", "1", "equals", "ac"]);
     expect(grid(matC.matrix?.registers.C)).toEqual([["1", "0", "-1"], ["0", "-1", "1"]]);
 
     const abs = run(["mode", "6", "shift", "4", "2", "2", "5", "2", "equals", "neg", "1", "equals", "neg", "1", "equals", "2", "equals", "ac", "shift", "hyp", "shift", "4", "4", "equals"]);
@@ -146,7 +146,7 @@ describe("selected manual E-26 through E-35 mode audit", () => {
     const det = run(["mode", "6", "1", "5", "2", "equals", "1", "equals", "1", "equals", "1", "equals", "ac", "shift", "4", "7", "shift", "4", "3", "equals"]);
     expect(lcdResult(det)).toBe("1");
 
-    const transpose = run(["mode", "6", "3", "6", "1", "equals", "0", "equals", "neg", "1", "equals", "0", "equals", "neg", "1", "equals", "1", "equals", "ac", "shift", "4", "8", "shift", "4", "5", "equals"]);
+    const transpose = run(["mode", "6", "shift", "4", "1", "3", "4", "1", "equals", "0", "equals", "neg", "1", "equals", "0", "equals", "neg", "1", "equals", "1", "equals", "ac", "shift", "4", "8", "shift", "4", "5", "equals"]);
     expect(grid(transpose.matrix?.registers.Ans)).toEqual([["1", "0"], ["0", "-1"], ["-1", "1"]]);
 
     const inverse = run(["mode", "6", "1", "5", "2", "equals", "1", "equals", "1", "equals", "1", "equals", "ac", "shift", "4", "3", "xinv", "equals"]);
@@ -203,6 +203,7 @@ describe("selected manual E-26 through E-35 mode audit", () => {
     expect(editedVectorCopy.vector?.registers.B?.cells.map((cell) => toDec(cell).toString())).toEqual(["9", "2"]);
 
     const dot = run([...a, ...b, "shift", "5", "3", "shift", "5", "7", "shift", "5", "4", "equals"]);
+    expect(lcdExpression(dot)).toBe("VctA·VctB");
     expect(lcdResult(dot)).toBe("11");
 
     const cross = run([...a, ...b, "shift", "5", "3", "mul", "shift", "5", "4", "equals"]);
@@ -215,17 +216,19 @@ describe("selected manual E-26 through E-35 mode audit", () => {
     const scaledThenSubtracted = run([...a, ...b, "3", "mul", "shift", "5", "3", "equals", "sub", "shift", "5", "4", "equals"]);
     expect(cells(scaledThenSubtracted.vector?.registers.Ans)).toEqual(["0", "2"]);
 
-    const c = ["shift", "5", "1", "3", "3", "2", "equals", "neg", "1", "equals", "2", "equals", "ac"] as KeyId[];
+    const c = ["shift", "5", "1", "3", "1", "2", "equals", "neg", "1", "equals", "2", "equals", "ac"] as KeyId[];
     const abs = run([...a, ...c, "shift", "hyp", "shift", "5", "5", "equals"]);
     expect(lcdResult(abs)).toBe("3");
 
     const angleRatio = run([
       "shift", "mode", "6", "3",
       ...a, ...b,
-      "shift", "5", "3", "shift", "5", "7", "shift", "5", "4", "div",
-      "lparen", "shift", "hyp", "shift", "5", "3", "rparen", "mul", "shift", "hyp", "shift", "5", "4", "rparen", "rparen", "equals",
+      "lparen", "shift", "5", "3", "shift", "5", "7", "shift", "5", "4", "rparen", "div",
+      "lparen", "shift", "hyp", "shift", "5", "3", "rparen", "shift", "hyp", "shift", "5", "4", "rparen", "rparen", "equals",
     ]);
-    expect(lcdResult(angleRatio)).toBe("11√5/25");
+    expect(lcdExpression(angleRatio)).toBe("(VctA·VctB)÷(Abs(VctA)Abs(VctB))");
+    expect(lcdResult(angleRatio)).toBe("0.984");
+    expect(angleRatio.setup.displayFormat).toBe("MthIO-MathO");
     const angle = dispatchKeys(angleRatio, ["shift", "cos", "ans", "rparen", "equals"], 0);
     expect(angle.setup.numberFormat).toEqual({ kind: "Fix", n: 3 });
     expect(lcdResult(angle)).toBe("10.305");

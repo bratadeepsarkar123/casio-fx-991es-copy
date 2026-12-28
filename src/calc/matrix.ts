@@ -1,6 +1,6 @@
 import { atomsToLinear, emptyEditor, insertCall, insertClosedCall, insertOp, insertPost, wrapRootAsClosedCall } from "./editor.ts";
 import { evaluateToSym } from "./evaluate.ts";
-import { resultFromSym } from "./format.ts";
+import { modeDisplaySetup, resultFromSym } from "./format.ts";
 import type { KeyEvent, KeyId } from "./keys.ts";
 import { MATRIX_CALL_LABELS, evaluateMatrixExpr } from "./matrixEval.ts";
 import { cloneMatrix, emptyMatrix } from "./matrixNumeric.ts";
@@ -10,16 +10,17 @@ import { isNonReal, symRat, type Sym } from "./symbolic.ts";
 
 const ZERO_SYM: Sym = symRat(0n);
 
+// E-30/E-31: 5 selects 2×2 and 4 selects 2×3. See docs/MATRIX.md for evidence.
 const DIM_BY_DIGIT: Record<string, { rows: MatrixDim; cols: MatrixDim }> = {
-  "1": { rows: 1, cols: 1 },
-  "2": { rows: 1, cols: 2 },
-  "3": { rows: 1, cols: 3 },
-  "4": { rows: 2, cols: 1 },
+  "1": { rows: 3, cols: 3 },
+  "2": { rows: 3, cols: 2 },
+  "3": { rows: 3, cols: 1 },
+  "4": { rows: 2, cols: 3 },
   "5": { rows: 2, cols: 2 },
-  "6": { rows: 2, cols: 3 },
-  "7": { rows: 3, cols: 1 },
-  "8": { rows: 3, cols: 2 },
-  "9": { rows: 3, cols: 3 },
+  "6": { rows: 2, cols: 1 },
+  "7": { rows: 1, cols: 3 },
+  "8": { rows: 1, cols: 2 },
+  "9": { rows: 1, cols: 1 },
 };
 
 const REG_BY_DIGIT: Record<string, "A" | "B" | "C"> = {
@@ -236,7 +237,7 @@ function showMatAns(state: CalcState, session: MatrixSession, matrix: MatrixValu
   const rr = Math.min(matrix.rows - 1, Math.max(0, row));
   const cc = Math.min(matrix.cols - 1, Math.max(0, col));
   const cell = matrix.cells[rr]?.[cc] ?? ZERO_SYM;
-  const result = resultFromSym(cell, state.setup);
+  const result = resultFromSym(cell, modeDisplaySetup(state.mode, state.setup));
   return withMatrix(
     state,
     {
@@ -304,7 +305,7 @@ function onCalcEquals(state: CalcState): CalcState {
     if (out.kind === "matrix") {
       return showMatAns(state, session, out.matrix, 0, 0);
     }
-    const result = resultFromSym(out.sym, state.setup);
+    const result = resultFromSym(out.sym, modeDisplaySetup(state.mode, state.setup));
     return withMatrix(
       state,
       { ...session, phase: "calc" },
@@ -667,7 +668,9 @@ export function matrixDimSizeExpr(target: "A" | "B" | "C"): string {
 }
 
 export function matrixDimSizeResult(): string {
-  return "4:2x1 5:2x2 6:2x3";
+  return Object.entries(DIM_BY_DIGIT)
+    .map(([key, { rows, cols }]) => `${key}:${rows}x${cols}`)
+    .join(" ");
 }
 
 export function matrixDataRegText(): string {
@@ -701,9 +704,9 @@ export function matrixEditorValue(state: CalcState): string {
     return "";
   }
   if (state.editor.root.length > 0) {
-    return atomsToLinear(state.editor.root, state.setup.displayFormat);
+    return atomsToLinear(state.editor.root, modeDisplaySetup(state.mode, state.setup).displayFormat);
   }
-  return resultFromSym(currentCellSym(session), state.setup).display;
+  return resultFromSym(currentCellSym(session), modeDisplaySetup(state.mode, state.setup)).display;
 }
 
 export function relabelMatrixCalls(expr: string): string {

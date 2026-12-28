@@ -910,7 +910,7 @@ function reduceInternal(state: CalcState, event: KeyEvent): CalcState {
       const editor = beginInputIfResult(s).editor;
       return {
         ...clearLatches(s),
-        editor: wrapCapturedArgument(editor, (inner) => ({ t: "abs", inner }), "inner") ?? insertAbs(editor),
+        editor: wrapCapturedArgument(editor, (inner) => ({ t: "abs", inner }), "inner") ?? insertAbs(editor, displayFormat),
         screen: { kind: "input" },
       };
     }

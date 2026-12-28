@@ -8,6 +8,7 @@ COMP, CMPLX, STAT, BASE-N, EQN, MATRIX, TABLE and VECTOR are implemented, with m
 
 ## Known limitations
 
+- The web app stops an overdue numerical worker after 30 seconds. A slow device may reach this limit on a valid calculation. AC cancels earlier. See [calculation timings and the keypad touch map](docs/CALCULATION_AND_TOUCH.md).
 - The app does not reproduce a verified keypad-triggered **Stack ERROR**. The selected manual describes stack exhaustion but does not give the limits or a triggering sequence.
 - Some edge cases, including certain percentage boundaries, BASE-N errors and matrix/vector navigation, have not been exhaustively checked. A BASE-N manual example also has conflicting prose and illustration.
 - LCD dot patterns, cursor scrolling and timing have not been compared with a matching physical calculator. Some display geometry is reconstructed from the manual.
@@ -59,6 +60,7 @@ npm run test:e2e  # Playwright (build + preview)
 - `CAPABILITY_MATRIX.md` — priority + impl + verification
 - `DECISIONS.md` / `RISK_REGISTER.md`
 - `MANUAL_COVERAGE.md` / `docs/COVERAGE_AUDIT.md`
+- [Second-edition manual reference](docs/SECOND_EDITION_MANUAL.md) — separate 84-page source, search, page records and comparison
 
 ## Non-goals (v1)
 

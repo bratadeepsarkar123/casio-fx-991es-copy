@@ -99,7 +99,7 @@ describe("VECTOR goldens", () => {
       "5",
       "1",
       "3",
-      "3",
+      "1",
       "2",
       "equals",
       "neg",

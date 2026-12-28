@@ -30,7 +30,7 @@ A register with no assigned dimension is **undefined**. Using it is **Dimension 
 ### 1.1 Entry
 
 1. `MODE` → VECTOR (clone: digit `8`; chassis SHIFT+`5` also selects VECTOR — `EMPIRICAL` keymap).
-2. First assign: pick VctA/B/C → dimension `2` or `3` → enter components.
+2. First assign: pick VctA/B/C → press `1` for 3D or `2` for 2D → enter components.
 3. Later: VECTOR menu **Dim** (assign/change dimension) or **Data** (edit existing).
 4. `AC` leaves the Vector Editor for the **vector calculation screen** (glyph dropped from HTML; clone uses COMP-like `Atom[]` with VECTOR tokens — `INFERRED` / `NEEDS-HUMAN-REVIEW` vs hardware).
 
@@ -44,7 +44,7 @@ A register with no assigned dimension is **undefined**. Using it is **Dimension 
 | 4 | VctA • VctB (Dot) | **11** (scalar) |
 | 5 | VctA × VctB (cross; both 2D) | printed result dropped — see §4.2 |
 | 6 | Abs(VctC) | **3** (Euclidean magnitude, **not** element-wise) |
-| 7 | Angle via `cos⁻¹((A·B)/(|A||B|))`, Deg, Fix 3 | **10.305** |
+| 7 | Angle via `cos⁻¹((A·B)/(|A||B|))`, Deg, Fix 3 | **0.984** on the ratio screen, then **10.305** using unrounded Ans (E-35 and second-edition PDF p71) |
 
 ### 1.3 VECTOR menu (`CROSS-MODEL-SOURCE` / `NEEDS-HUMAN-REVIEW` numbering)
 
@@ -57,11 +57,11 @@ A register with no assigned dimension is **undefined**. Using it is **Dimension 
 After Dim/Data register pick, dimension:
 
 ```text
+1 → 3D
 2 → 2D
-3 → 3D
 ```
 
-There is **no 1D** option. Do not treat key `1` as 2D.
+The selected guide shows `2(2)` on E-33 and `1(3)` on E-34. The second-edition guide repeats these on PDF pp68–69. Key `3` selects VctC at the register prompt and has no function at the dimension prompt.
 
 ### 1.4 Copy (`TARGET-OFFICIAL-DOC`)
 
@@ -230,9 +230,9 @@ Stack ERROR (“matrix or vector stack”) is **not** invented as a clone Insuff
 2-line LCD projection:
 
 - Dim/Data menus: `1:VctA 2:VctB 3:VctC`
-- Size: `2:2  3:3` (no `1`)
+- Size: `1:3  2:2`
 - Editor: `A1=` / component (or `Ans1=` on VctAns)
-- Calc: `VctA`, `VctB`, `VctC`, `VctAns`, `Dot` (relabel of `vct-*` atoms)
+- Calc: `VctA`, `VctB`, `VctC`, `VctAns`, `·` (the Dot operation)
 - VECTOR menu: `1:Dim 2:Data 3:VctA 4:VctB 5:VctC 6:VctAns 7:Dot`
 
 Hardware 7-row VctAns grid: `NEEDS-HUMAN-REVIEW`.

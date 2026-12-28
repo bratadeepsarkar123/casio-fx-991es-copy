@@ -50,7 +50,7 @@ KeyEvent → reduce() → reduceMatrix
 | AC from editor → calculation screen | Official (glyph dropped); STAT-like | **INFERRED** / **NEEDS-HUMAN-REVIEW** |
 | MATRIX menu: Dim, Data, MatA/B/C/Ans, det, Trn | Official names; numbering from 115/C | names: TARGET-OFFICIAL-DOC; numbers: **CROSS-MODEL-SOURCE** / **NHR** |
 | Chassis MATRIX key is SHIFT+`4` | `public/keymap.json` | **EMPIRICAL** |
-| Dimension menu 1–9 = 1×1 … 3×3 | Standard Casio / 115/C | **CROSS-MODEL-SOURCE** / **NHR** |
+| Dimension keys 4 = 2×3 and 5 = 2×2 | Selected E-31 and E-30, second-edition PDF pp64 and 63 | Confirmed in both guides |
 | Results of matrix ops stored in **MatAns** and shown on MatAns screen | Official | TARGET-OFFICIAL-DOC |
 | From MatAns, `+ − × ÷` and `x²` / `x³` continue with MatAns | Official | TARGET-OFFICIAL-DOC |
 | Inverse uses **x⁻¹**, not `^` | Official Ex6 note | TARGET-OFFICIAL-DOC |
@@ -65,7 +65,9 @@ KeyEvent → reduce() → reduceMatrix
 
 ---
 
-## 3. Official worked examples (must-test)
+## 3. Official worked examples (historical HTML reconstruction; must-test within that source)
+
+The positive matrices and results below are the historical reconstruction from the official target HTML described above; they are not examples transcribed from the separately reviewed 84-page PDF. That PDF shows MatB `[[2,-1],[-1,2]]` on PDF p63 / printed p62 and MatC `[[1,0,-1],[0,-1,1]]` on PDF p64 / printed p63, with its transpose result `[[1,0],[0,-1],[-1,1]]`. The page-by-page account is in the [second-edition mode ledger](second-edition/03-modes.md); the matching selected-manual negative MatC key-path check is recorded in [`selected-e26-e35-audit.test.ts`](../src/calc/selected-e26-e35-audit.test.ts#L136-L150). These are differences between source examples; the positive matrices listed below remain valid inputs and are not characterized as incorrect calculator behavior. The owner-selected 46-page manual remains the authority for expected app behavior.
 
 Element lists survive in the official HTML; printed matrices were dropped. Reconstructed matrices:
 
@@ -116,7 +118,7 @@ matans → (STO) sto-dest
 | Phase | Role |
 | --- | --- |
 | `dim-reg` | Pick MatA/B/C to assign dimension |
-| `dim-size` | Keys 1–9 pick 1×1 … 3×3 |
+| `dim-size` | Keys 1–9 pick 3×3 through 1×1 in descending row and column order |
 | `data-reg` | Open editor on an already-dimensioned register |
 | `editor` | One cell at a time; COMP editor is the current cell only |
 | `calc` | Insert MatA/det/Trn; `=` runs `evaluateMatrixExpr` |
@@ -169,7 +171,7 @@ Hardware power-off of matrix registers remains **NEEDS-HUMAN-REVIEW**.
 Two-line clone LCD (not a spreadsheet, not a hardware dot-matrix claim):
 
 - Dim: `MATRIX` / `1:MatA 2:MatB 3:MatC`
-- Size: two-line 1–6 sizes; keys 7–9 still accepted (**NHR** vs hardware scroll)
+- The size menu shows the register name and a three-column grid. Keys 1–3 select 3×3, 3×2, 3×1. Keys 4–6 select 2×3, 2×2, 2×1. The [Mathematics Association of Pakistan guide for the fx-991ES PLUS](https://casiocalculators.spotonevents.me/wp-content/uploads/2020/08/casio_guide_book.pdf) shows these six choices on printed pp23–24. E-30 and E-31 directly establish keys 5 and 4. The app retains nine sizes and extrapolates keys 7–9 as 1×3, 1×2, 1×1. That last row and showing all nine choices together remain unverified on hardware.
 - Editor: `A11=` / cell value
 - MatAns: `Ans11=` / cell value
 - Calc: COMP linearization with `mat-*` relabeled `MatA`, `det`, `Trn`, …
@@ -199,7 +201,7 @@ Not used for MATRIX: Can't Solve, Variable ERROR (SOLVE-only).
 | Capability | Priority | Impl | Ver |
 | --- | --- | --- | --- |
 | MODE `6`, Dim, Data, MatA/B/C/Ans | REQUIRED-COMPLETE-CLONE | IMPLEMENTED | VERIFIED (docs + keys; not hardware) |
-| 1×1 … 3×3 including rectangular | REQUIRED-COMPLETE-CLONE | IMPLEMENTED | VERIFIED (source-derived) |
+| 1×1 … 3×3 including rectangular | REQUIRED-COMPLETE-CLONE | IMPLEMENTED | App tests cover nine shapes. The one-row shortcut order remains inferred. |
 | Ex1–Ex8 arithmetic / det / Trn / inv / Abs / powers | REQUIRED-COMPLETE-CLONE | IMPLEMENTED | VERIFIED (source-derived; not hardware) |
 | Dimension ERROR / singular inverse | REQUIRED-COMPLETE-CLONE | IMPLEMENTED | VERIFIED (clone); singular class **INFERRED** |
 | Complex matrix entries | — | rejected | **INFERRED** |

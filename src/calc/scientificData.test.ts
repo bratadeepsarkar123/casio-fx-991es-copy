@@ -67,6 +67,13 @@ describe("selected manual E-36/E-37 CONST command", () => {
     expect(state.menu.kind).toBe("none");
   });
 
+  it("uses the pictured fraction and implicit product for the second-edition p42 light-speed example", () => {
+    const state = run([
+      "ac", "frac", "1", "down", "sqrt", "shift", "7", "3", "2", "shift", "7", "3", "3", "equals",
+    ]);
+    expect(lcdResult(state)).toBe("299792458");
+  });
+
   it("reproduces the E-36 vacuum-light-speed identity from ε0 and μ0", () => {
     const state = run([
       "1", "div", "sqrt", "lparen",
@@ -101,9 +108,11 @@ describe("selected manual E-37/E-38 CONV command", () => {
   });
 
   it("matches printed E-37 examples and evaluates every conversion in both directions", () => {
-    expect(enterConv(2, ["5"]).result?.approx).toBe("1.968503937");
-    expect(enterConv(22, ["1", "0", "0"]).result?.approx).toBe("3.527396584");
-    expect(enterConv(38, ["neg", "3", "1"]).result?.approx).toBe("-23.8");
+    // E-37 and second-edition PDF p44 use LineIO.
+    const line: KeyId[] = ["shift", "mode", "2"];
+    expect(lcdResult(enterConv(2, [...line, "5"]))).toBe("1.968503937");
+    expect(lcdResult(enterConv(22, [...line, "1", "0", "0"]))).toBe("3.527396584");
+    expect(lcdResult(enterConv(38, [...line, "neg", "3", "1"]))).toBe("-23.8");
 
     expect(UNIT_CONVERSIONS).toHaveLength(40);
     const factors = [

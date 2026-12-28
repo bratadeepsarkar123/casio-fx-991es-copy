@@ -22,7 +22,7 @@ const ENTER_VCTC_3D: KeyId[] = [
   "5",
   "1",
   "3",
-  "3",
+  "1",
   "2",
   "equals",
   "neg",
@@ -52,10 +52,12 @@ describe("VECTOR reducer / session", () => {
     expect(cells(s.vector?.registers.A)).toEqual(["1", "2"]);
   });
 
-  it("key 1 is not a 2D shortcut TARGET-OFFICIAL-DOC", () => {
-    const s = run(["mode", "8", "1", "1"]);
-    expect(s.vector?.phase).toBe("dim-size");
-    expect(s.vector?.registers.A).toBeNull();
+  it("E-34 offers 1 for three components and 2 for two, ignoring key 3", () => {
+    const menu = run(["mode", "8", "1", "3"]);
+    expect(menu.vector?.phase).toBe("dim-size");
+    expect(lcdResult(menu)).toBe("1:3  2:2");
+    expect(cells(run(["1"], menu).vector?.registers.A)).toEqual(["0", "0", "0"]);
+    expect(cells(run(["2"], menu).vector?.registers.A)).toEqual(["0", "0"]);
   });
 
   it("Data on a new VctB offers dimensions; Data on an assigned VctB opens its cells", () => {

@@ -4,6 +4,8 @@
 
 The owner selected the separate 46-page fx-570ES PLUS / fx-991ES PLUS guide as authoritative for app behavior. Its PDF remains outside the repository; only ignored local page text/renders and a normalized key/result catalog are generated in `selected-manual/`. See [the selected-manual retrieval guide](../docs/SELECTED_MANUAL.md) for checksum, source identity, search instructions, confidence, and edition comparison. The previous source hierarchy below is historical; it does not override the owner’s newer source selection.
 
+The separate 84-page fx-570ES PLUS / fx-991ES PLUS / fx-9910NG PLUS second-edition guide has a [local retrieval corpus](second-edition-manual/README.md) and [page-reference index](../docs/SECOND_EDITION_MANUAL.md). It is an edition-specific comparison source and does not change the selected behavior authority.
+
 - `supplied/FX991ESPLUS2_user_manual.pdf` — retained older **fx-115ES PLUS / fx-991ES PLUS C** combined guide (2nd edition; `CROSS-MODEL-SOURCE`). It is separate from the owner-selected source and is not an exact FX-991ESPLUS-2 manual.
   - SHA-256: `a63782bd7c93061759a08410d4b22d45f010bd6edce77e721bb3f92ef30c951e`
   - 105 pages. Cover models are fx-115ES PLUS / fx-991ES PLUS C, not a title that says fx-991ES PLUS-2 alone.
